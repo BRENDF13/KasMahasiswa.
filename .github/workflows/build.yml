@@ -26,7 +26,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p extracted
-          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 1 -name "UNIVED_Student_Hub*.zip" | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
             echo "File ZIP tidak ditemukan"
             exit 1
