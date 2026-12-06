@@ -44,6 +44,7 @@ jobs:
           cd "$PROJECT_DIR"
           flutter create . --platforms=android --org com.dehasen.studenthub
           flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Build APK
         run: |
