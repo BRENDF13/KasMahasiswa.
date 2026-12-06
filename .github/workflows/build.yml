@@ -26,7 +26,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p extracted
-          ZIP_FILE="./UNIVED_Student_Hub_Akademik_Dengan_Hari_Tanggal_Jam.zip"
+          ZIP_FILE="./UNIVED_Student_Hub_Final_Watermark_Beranda.zip"
           if [ -z "$ZIP_FILE" ]; then
             echo "File ZIP tidak ditemukan"
             exit 1
