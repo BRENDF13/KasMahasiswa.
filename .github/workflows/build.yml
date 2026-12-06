@@ -1,5 +1,5 @@
 
-name: Build KasMahasiswa APK
+name: Build Dehasen Student Hub APK
 
 on:
   workflow_dispatch:
@@ -26,29 +26,32 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p extracted
-          unzip -q KasMahasiswa_Android_Source.zip -d extracted
-          FILE=$(find extracted -name pubspec.yaml -print -quit)
-          if [ -z "$FILE" ]; then
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "File ZIP tidak ditemukan"
+            exit 1
+          fi
+          unzip "$ZIP_FILE" -d extracted
+          PROJECT_DIR=$(find extracted -name pubspec.yaml -printf '%h\n' | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
             echo "pubspec.yaml tidak ditemukan"
             exit 1
           fi
-          echo "PROJECT_DIR=$GITHUB_WORKSPACE/$(dirname "$FILE")" >> "$GITHUB_ENV"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Generate Android project
         run: |
           cd "$PROJECT_DIR"
-          rm -rf android
-          flutter create . --platforms=android --org com.kasmahasiswa
+          flutter create . --platforms=android --org com.dehasen.studenthub
+          flutter pub get
 
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
-          flutter pub get
           flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KasMahasiswa-APK
+          name: Dehasen-Student-Hub-APK
           path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
-          
