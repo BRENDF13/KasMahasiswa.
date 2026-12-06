@@ -1,0 +1,47 @@
+name: Build KasMahasiswa APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          mkdir extracted
+          ZIP=$(find . -maxdepth 1 -iname "*.zip" | head -n 1)
+          unzip -q "$ZIP" -d extracted
+
+      - name: Locate Flutter project
+        run: |
+          FILE=$(find extracted -name pubspec.yaml | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "pubspec.yaml tidak ditemukan"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$FILE")" >> $GITHUB_ENV
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KasMahasiswa-APK
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
